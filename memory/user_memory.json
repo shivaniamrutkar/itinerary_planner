@@ -1771,23 +1771,5 @@
         "nights": 2,
         "transport": "train",
         "extra": ""
-    },
-    {
-        "from_city": "Mumbai",
-        "to_city": "Nagpur",
-        "budget": 10000,
-        "days": 3,
-        "nights": 2,
-        "transport": "train",
-        "extra": ""
-    },
-    {
-        "from_city": "Pune",
-        "to_city": "Goa",
-        "budget": 35000,
-        "days": 5,
-        "nights": 6,
-        "transport": "train",
-        "extra": ""
     }
 ]

@@ -1,10 +1,2 @@
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
-WEATHER_API_KEY = os.getenv("WEATHER_API_KEY")
+WEATHER_API_KEY = "d76e093fb5cf669125636fcb472b62c4"
 WEATHER_API_URL = "https://api.openweathermap.org/data/2.5/weather"
-
-if not WEATHER_API_KEY:
-    raise ValueError("WEATHER_API_KEY not found. Please set it in .env file.")

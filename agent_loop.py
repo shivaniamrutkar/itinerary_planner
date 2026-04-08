@@ -1,10 +1,3 @@
-"""
-Agent Loop Module
-
-This module coordinates multiple AI agents to generate a complete travel plan.
-It manages execution flow, real-time status updates, and error handling.
-"""
-# Local agent modules
 from agents.meta_agent import meta_agent
 from agents.destination_agent import get_destinations
 from agents.weather_agent import get_weather
@@ -13,35 +6,27 @@ from agents.transport_agent import get_transport
 from agents.budget_agent import analyze_budget
 from agents.reflection_agent import reflection_agent
 from agents.day_planner_agent import get_day_plan
-logging.basicConfig(level=logging.INFO)
+
 # ============================================
 # GLOBAL REAL-TIME STATUS LIST
 # Frontend SSE reads from this live
 # ============================================
-from threading import Lock
-
 agent_status = []
-status_lock = Lock()
 
 
 def push_status(msg):
-    logging.info(f"[STATUS] {msg}")
-    with status_lock:
-        agent_status.append(msg)
+    """Push a real-time status message visible to the frontend loader."""
+    print(f"  [STATUS] {msg}")
+    agent_status.append(msg)
 
 
 def run_agent(action, world_state):
     """
-    Executes a specific agent based on the action.
-
-    Args:
-        action (str): Agent type (destination, weather, etc.)
-        world_state (dict): Current state of planning
-
-    Returns:
-        result from agent or fallback message
+    Runs the appropriate agent for the given action.
+    Pushes real-time status before each agent.
+    Includes error recovery.
     """
-    data = world_state.get("goal", {})
+    data = world_state["goal"]
 
     try:
 
@@ -95,11 +80,11 @@ def run_agent(action, world_state):
             )
 
         else:
-            return "No valid action provided."
+            return None
 
         # Validate result
-        if result is None or result == "":
-            return f"{action.title()} information unavailable."
+        if not result:
+            return f"{action.title()} information could not be retrieved. Please verify manually."
 
         if isinstance(result, str) and ("api error" in result.lower() or "quota exceeded" in result.lower()):
             return f"{action.title()} agent encountered an API issue. Please try again."
@@ -108,24 +93,15 @@ def run_agent(action, world_state):
         return result
 
     except Exception as e:
-        print(f"[ERROR] Reflection agent failed: {e}")
-        logging.error(f"Agent '{action}' failed: {e}")
-        logging.error(f"Reflection agent failed: {e}")
+        print(f"[ERROR] Agent '{action}' failed: {e}")
         return f"{action.title()} information is currently unavailable. Please verify manually."
 
 
 def agent_loop(user_data):
     """
-    Main orchestrator for agent-based travel planning.
-
-    Uses meta-agent to decide sequence of execution,
-    collects outputs, and performs final reflection.
-
-    Args:
-        user_data (dict): User input data
-
-    Returns:
-        dict: Final aggregated travel plan
+    Main agentic loop with real-time status updates.
+    Meta-agent (LLM-powered) decides what to do next.
+    After all agents complete, reflection_agent reviews everything.
     """
 
     # Clear previous status on each new run
